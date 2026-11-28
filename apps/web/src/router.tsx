@@ -4,8 +4,16 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import { DefaultCatchBoundary } from "#/components/default-catch-boundary.tsx";
 import { DefaultNotFound } from "#/components/default-not-found.tsx";
+import { initPostHog } from "#/lib/posthog.ts";
+import { initSentry } from "#/lib/sentry.ts";
 
 import { routeTree } from "./routeTree.gen";
+
+// Client-only observability: each is a no-op unless its env var is set.
+if (typeof document !== "undefined") {
+  initSentry(import.meta.env.VITE_SENTRY_DSN, import.meta.env.MODE);
+  initPostHog(import.meta.env.VITE_POSTHOG_KEY, import.meta.env.VITE_POSTHOG_HOST);
+}
 
 export function getRouter() {
   const queryClient = new QueryClient({
@@ -19,7 +27,7 @@ export function getRouter() {
 
   const router = createRouter({
     routeTree,
-    context: { queryClient },
+    context: { queryClient, user: null },
     defaultPreload: "intent",
     // react-query will handle data fetching & caching
     // https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#passing-all-loader-events-to-an-external-cache

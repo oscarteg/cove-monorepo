@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Rams Document design tokens — the shared language with the root app.
+   Imported after Tailwind so the DS `--font-*` values win over Tailwind's
+   defaults. Swap the token files to re-theme; swap the font imports below to
+   re-typeface. */
+@import "./tokens/colors.css";
+@import "./tokens/typography.css";
+@import "./tokens/spacing.css";
+
+/* Self-hosted webfonts: Archivo (grotesk, stands in for Helvetica Neue) +
+   Space Mono (labels, numbers, metadata). Both come from the workspace catalog. */
+@import "@fontsource-variable/archivo";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+
+@layer base {
+  html {
+    background: var(--surface-page);
+    color: var(--text-body);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background: var(--accent-tint);
+  }
+
+  a {
+    color: var(--link);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--link-hover);
+  }
+}
+
+/* Heading-coloured links (nav, cards, footer) — ink at rest, accent on hover,
+   matching the source `.om-link-heading` helper. */
+.om-link-heading {
+  color: var(--text-heading);
+}
+
+.om-link-heading:hover {
+  color: var(--accent-fg);
+}
+
+/* Shared page container — the source's 1200px content column with a 40px rail. */
+.rams-wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 40px;
+}
+
+@media (max-width: 720px) {
+  .rams-wrap {
+    padding-inline: 24px;
+  }
+}

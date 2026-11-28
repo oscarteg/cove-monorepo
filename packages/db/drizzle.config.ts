@@ -3,7 +3,7 @@ import { ENV } from "varlock/env";
 
 export default {
   out: "./migrations",
-  schema: "./src/schema/index.ts",
+  schema: ["./src/schema/index.ts", "../*/src/schema.ts"],
   breakpoints: true,
   verbose: true,
 

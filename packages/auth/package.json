@@ -8,8 +8,12 @@
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "catalog:",
+    "@better-auth/stripe": "catalog:",
+    "@repo/email": "workspace:*",
     "@repo/logger": "workspace:*",
     "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "stripe": "catalog:",
     "varlock": "catalog:"
   },
   "devDependencies": {

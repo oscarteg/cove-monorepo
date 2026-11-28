@@ -9,19 +9,21 @@
   },
   "scripts": {
     "db": "varlock run --path ../../apps/web -- drizzle-kit",
-    "auth:generate": "varlock run --path ../../apps/web -- vpx auth@latest generate --config ../auth/src/auth.ts --y --output ./src/schema/auth.schema.ts"
+    "auth:generate": "varlock run --path ../../apps/web -- sh -c 'test -n \"$STRIPE_SECRET_KEY\" && test -n \"$STRIPE_WEBHOOK_SECRET\" && test -n \"$STRIPE_PRO_PRICE_ID\" || { echo \"Configure all three Stripe variables before regenerating the complete auth schema.\" >&2; exit 1; }; vpx auth@latest generate --config ../auth/src/auth.ts --y --output ./src/schema/auth.schema.ts'"
   },
   "dependencies": {
     "drizzle-orm": "catalog:",
     "nanoid": "catalog:",
     "postgres": "catalog:",
+    "valibot": "catalog:",
     "varlock": "catalog:"
   },
   "devDependencies": {
     "@repo/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "@tanstack/react-start": "catalog:"

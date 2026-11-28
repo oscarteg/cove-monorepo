@@ -1,0 +1,42 @@
+/* ============================================================
+   TYPOGRAPHY
+   Two families only: a grotesk for everything structural, a
+   monospace for labels / numbers / metadata. No third voice.
+
+   Archivo (loaded via @fontsource-variable/archivo, family name
+   "Archivo Variable") stands in for Helvetica Neue on the web;
+   Space Mono carries all monospace labels, codes, and metadata.
+   ============================================================ */
+:root {
+  --font-sans: "Helvetica Neue", Helvetica, "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* display / headings (grotesk, tight tracking) */
+  --type-display: 700 52px/1 var(--font-sans); /* page titles */
+  --type-h1: 700 44px/1 var(--font-sans);
+  --type-h2: 600 22px/1.05 var(--font-sans);
+  --type-lead: 400 26px/1.42 var(--font-sans); /* intro paragraph */
+  --type-h3: 600 18px/1.15 var(--font-sans);
+
+  /* body */
+  --type-body-lg: 400 16px/1.65 var(--font-sans);
+  --type-body: 400 15px/1.62 var(--font-sans);
+  --type-small: 400 14px/1.6 var(--font-sans);
+
+  /* mono labels — always uppercase w/ wide tracking */
+  --type-kicker: 700 11px/1.2 var(--font-mono); /* SECTION LABELS */
+  --type-mono: 400 12px/1.5 var(--font-mono); /* metadata */
+  --type-mono-sm: 400 11px/1.4 var(--font-mono);
+
+  /* tracking */
+  --track-tight: -0.025em; /* large display */
+  --track-heading: -0.01em;
+  --track-kicker: 0.14em; /* uppercase mono labels */
+  --track-mono: 0.06em;
+}

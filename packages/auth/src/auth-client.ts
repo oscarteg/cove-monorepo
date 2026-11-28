@@ -1,5 +1,6 @@
+import { stripeClient } from "@better-auth/stripe/client";
+import { organizationClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import { ENV } from "varlock/env";
 
 /**
  * https://better-auth.com/docs/concepts/client
@@ -9,6 +10,7 @@ import { ENV } from "varlock/env";
  *
  * For server/SSR operations, prefer `auth.api` instead, and wrap in a serverFn if needed.
  */
+// Use the current origin so the same image can run on different deployment URLs.
 export const authClient = createAuthClient({
-  baseURL: ENV.VITE_BASE_URL,
+  plugins: [organizationClient(), stripeClient({ subscription: true })],
 });

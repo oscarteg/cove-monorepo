@@ -1,6 +1,6 @@
 // https://ui.shadcn.com/docs/dark-mode/tanstack-start
 import { ScriptOnce } from "@tanstack/react-router";
-import { createContext, use, useEffect, useState } from "react";
+import { createContext, use, useEffect, useSyncExternalStore } from "react";
 
 type Theme = "dark" | "light" | "system";
 
@@ -42,40 +42,41 @@ function applyTheme(theme: Theme) {
   root.style.colorScheme = resolved;
 }
 
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener("theme-change", onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("theme-change", onChange);
+  };
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "system",
   storageKey = "theme",
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>(defaultTheme);
-  const [mounted, setMounted] = useState(false);
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    () => {
+      const stored = localStorage.getItem(storageKey);
+      return stored === "light" || stored === "dark" || stored === "system" ? stored : defaultTheme;
+    },
+    () => defaultTheme,
+  );
 
   useEffect(() => {
-    const stored = localStorage.getItem(storageKey);
-    // oxlint-disable-next-line react/set-state-in-effect
-    setThemeState(
-      stored === "light" || stored === "dark" || stored === "system" ? stored : defaultTheme,
-    );
-    setMounted(true);
-  }, [defaultTheme, storageKey]);
-
-  useEffect(() => {
-    if (!mounted) return;
     applyTheme(theme);
-  }, [theme, mounted]);
-
-  useEffect(() => {
-    if (!mounted || theme !== "system") return;
-
+    if (theme !== "system") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => applyTheme("system");
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
-  }, [theme, mounted]);
+  }, [theme]);
 
   const setTheme = (next: Theme) => {
     localStorage.setItem(storageKey, next);
-    setThemeState(next);
+    window.dispatchEvent(new Event("theme-change"));
   };
 
   return (

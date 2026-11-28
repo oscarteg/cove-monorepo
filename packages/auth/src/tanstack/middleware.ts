@@ -1,7 +1,6 @@
-import { createError } from "@repo/logger";
+import { _getUser } from "@repo/auth/tanstack/functions";
 import { createMiddleware } from "@tanstack/react-start";
-
-import { _getUser } from "./functions";
+import { createError } from "evlog";
 
 // https://tanstack.com/start/latest/docs/framework/react/guide/middleware
 
@@ -18,6 +17,9 @@ export const authMiddleware = createMiddleware().server(async ({ next }) => {
 
   if (!user) {
     throw createError({ message: "Unauthorized", status: 401 });
+  }
+  if (!user.emailVerified) {
+    throw createError({ message: "Verify your email first.", status: 403 });
   }
 
   return next({ context: { user } });
@@ -40,6 +42,9 @@ export const freshAuthMiddleware = createMiddleware().server(async ({ next }) =>
 
   if (!user) {
     throw createError({ message: "Unauthorized", status: 401 });
+  }
+  if (!user.emailVerified) {
+    throw createError({ message: "Verify your email first.", status: 403 });
   }
 
   return next({ context: { user } });

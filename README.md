@@ -1,149 +1,106 @@
-# [Cove Stack Monorepo](https://github.com/mugnavo/cove-monorepo)
+# SaaS template
 
-<!-- scaffold:description -->
+A personal SaaS starter based on [Cove Monorepo](https://github.com/mugnavo/cove-monorepo), with a TanStack Start web app and shared packages and an optional static Astro marketing site.
 
-A minimal monorepo starter for 🏝️ TanStack Start, based on [Cove Stack](https://github.com/mugnavo/cove).
+- React, TanStack Router / Query / Form, Vite+, and Nitro SSR.
+- PostgreSQL, Drizzle migrations, Better Auth, optional Authelia SSO.
+- Login, verified signup, password reset, account settings, transactional email.
+- Organizations, owner/admin/member roles, email invitations, and workspace switching.
+- Optional Stripe subscriptions, billing portal, and server-enforced Pro entitlements.
+- shadcn / Base UI primitives, Rams compositions, light and dark themes, interactive component catalog.
+- App sidebar, command menu, example notes module, optional Sentry and PostHog.
+- Vitest, MSW, Playwright, and CI checks.
 
-```
-pnpm create cove -t monorepo
-```
+## Preview
 
-- [React](https://react.dev) + TanStack [Start](https://tanstack.com/start/latest) + [Router](https://tanstack.com/router/latest) + [Query](https://tanstack.com/query/latest)
-- [Tailwind CSS](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) + [Base UI](https://base-ui.com/) (base-rhea, [`--preset b1au68YWO`](https://ui.shadcn.com/create?preset=b1au68YWO&base=base&template=start&pointer=true))
-- [Drizzle ORM](https://orm.drizzle.team/) + PostgreSQL
-- [Better Auth](https://better-auth.com/)
-- [Vite Plus](https://viteplus.dev/) + [Nitro](https://nitro.build/)
+The component catalog, organization management, and billing screens use the same
+Rams design system. These screenshots show the running app with synthetic test data.
+
+![Component catalog with design tokens, interactive forms, and data states](docs/screenshots/components.png)
+
+| Organizations and roles                                                            | Subscription management                                                     |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ![Organization members, roles, and invitations](docs/screenshots/organization.png) | ![Organization billing and Pro member export](docs/screenshots/billing.png) |
+
+<details>
+<summary>Mobile layout and dark theme</summary>
+
+<img src="docs/screenshots/components-mobile.png" width="390" alt="Component catalog on a mobile screen in dark mode" />
+
+</details>
+
+## Start a project
+
+Clone this repository as your new project. Use Node 26+, pnpm 12, Vite+, and Docker.
 
 ```sh
-├── apps
-│    ├── web                    # TanStack Start web app
-├── packages
-│    ├── auth                   # Better Auth
-│    ├── db                     # Drizzle ORM + Drizzle Kit + PostgreSQL
-│    ├── logger                 # Shared logging, safe defaults, and structured errors
-│    └── ui                     # shadcn/ui primitives & utils
-├── tools
-│    └── tsconfig               # Shared TypeScript configuration
-├── pnpm-workspace.yaml
-├── README.md
-└── vite.config.ts
+vp install
+cp apps/web/.env.example apps/web/.env.local
+# Set BETTER_AUTH_SECRET with a newly generated value: vpr auth:secret
+docker compose --env-file apps/web/.env.local up -d db
+vpr db migrate
+vpr dev:web
 ```
 
-## Getting Started
+The app runs on http://localhost:3000. Run `vpr dev:marketing` separately for the optional Astro site. Environment validation uses `apps/web/.env.schema`; optional providers stay disabled while blank.
 
-#### Prerequisites
+Sign up, then open the verification link printed in the server terminal.
+Visit `/app/organization` to create your workspace and `/app/components` for the UI catalog.
+Configure Resend before inviting real users. Configure Stripe to enable checkout; free features work without it.
 
-- [Node.js](https://nodejs.org/en/download) >= 26
-- [pnpm](https://pnpm.io/installation) >= 12
-- [Vite Plus](https://viteplus.dev/guide/#install-vp) (`vp`)
+## Layout
 
-#### Setup
+```text
+apps/web/            TanStack Start app, routes, and environment schema
+apps/marketing/      Optional static Astro site
+packages/auth/       Better Auth, organizations, verification, and Stripe
+packages/db/         Database client, core schema, and migration history
+packages/email/      Console and Resend email transports
+packages/logger/     Shared request logging
+packages/notes/      Example feature: schema, server functions, and UI
+packages/ui/         Design tokens, primitives, and Rams compositions
+tools/tsconfig/      Shared TypeScript configuration
+apps/*/e2e/          Browser tests owned by each app
+```
 
-1. [Use this template](https://github.com/new?template_name=cove-monorepo&template_owner=mugnavo) or create a project using our CLI:
+Use `@repo/*` imports between packages and `#/` imports with explicit `.ts` or `.tsx` extensions inside the web app. Add UI primitives with `vpr ui add <component>`. Dependency versions live in the pnpm catalog.
 
-   ```
-   pnpm create cove -t monorepo
-   ```
+## Verify
 
-2. Create a `.env.local` file in `apps/web/` with your values, based on [`.env.schema`](./apps/web/.env.schema), then validate them:
+```sh
+vpr check
+vpr test
+vpr build
+vpr test:e2e
+```
 
-   ```sh
-   vpr env:load
-   ```
+Browser tests need Postgres with migrations applied and Playwright Chromium installed. `jj` does not run Git hooks, so run checks explicitly.
 
-3. Generate the initial migration with drizzle-kit, then apply to your database:
+## Upstream updates
 
-   ```sh
-   vpr db generate
-   vpr db migrate
-   ```
+The `upstream` remote points to `mugnavo/cove-monorepo`. `.cove.jsonc` records the integrated
+revision, and [the sync record](docs/upstream-sync.md) explains the intentional
+differences. Use the bundled `sync-template` agent skill to review and apply
+future updates while preserving the SaaS features and database history.
 
-   https://orm.drizzle.team/docs/migrations
+For a local update with Jujutsu:
 
-4. Run the development server:
+```sh
+jj git fetch --remote upstream --branch main
+jj new main main@upstream
+```
 
-   ```sh
-   vpr dev
-   ```
+Resolve any conflicts, run the verification commands above, and update the sync
+record before moving `main` and pushing. Upstream updates remain reviewable merges.
 
-   The development server should now be running at [http://localhost:3000](http://localhost:3000).
+## Guides
 
-> [!TIP]
-> If you want to run a local Postgres instance via Docker Compose with the dev server, you can use the [dev.sh](./dev.sh) script:
->
-> ```sh
-> ./dev.sh # runs "vp run --recursive --parallel dev"
-> # or
-> ./dev.sh web # runs "vp run --filter=@repo/web dev"
-> ```
+- [Starting a project](docs/starting-a-project.md)
+- [Architecture](docs/architecture.md) and [feature modules](docs/modules.md)
+- [Development](docs/development.md) and [deployment](docs/deployment.md)
+- [Design system](docs/ui.md), [auth](docs/auth.md), [database](docs/db.md), [email](docs/email.md)
+- [Organizations and billing](docs/saas.md)
+- [Marketing site](apps/marketing/README.md)
+- [Upstream reconciliation](docs/upstream-sync.md)
 
-## Environment variables
-
-[Varlock](https://varlock.dev/) keeps the environment-variable contract in `apps/web/.env.schema` and generates types from it. Put local values, including secrets, in the uncommitted `apps/web/.env.local`, then run `vpr env:load` to validate them.
-
-In application code, `import { ENV } from "varlock/env"` instead of reading `process.env` directly.
-
-When adding another runnable app (e.g. a separate Hono server), provide it with its own schema and local env file. Keep environment ownership with the runnable app rather than its shared packages.
-
-## Logging
-
-[evlog](https://www.evlog.dev/) is wired into the web app through Nitro and emits one structured event per request. Add a [drain](https://www.evlog.dev/integrate/adapters/overview) when production needs logs sent to your chosen provider.
-
-## Deploying to production
-
-The [vite config](./apps/web/vite.config.ts) is configured to use Nitro by default, which supports many [deployment presets](https://nitro.build/deploy) like Netlify, Vercel, Node.js, and more.
-
-Refer to the [TanStack Start hosting docs](https://tanstack.com/start/latest/docs/framework/react/guide/hosting) for more information.
-
-### Build caching
-
-Vite+ has support for [caching](https://viteplus.dev/guide/cache) via Vite Task. A `build` task is configured in [`apps/web/vite.config.ts`](./apps/web/vite.config.ts) that can enable faster builds via caching. When deploying, use `vp run build` as the build command.
-
-## Issue watchlist
-
-- [Devtools releases](https://github.com/TanStack/devtools/releases) - TanStack Devtools is in alpha and may still have breaking changes.
-- [Nitro v3 RC](https://nitro.build/blog/v3-rc) - The template is configured with Nitro v3 RC by default.
-- [Drizzle ORM v1 RC](https://orm.drizzle.team/docs/relations-v1-v2) - Drizzle ORM v1 is in RC with relations v2.
-
-## Goodies
-
-#### Upgrading dependencies
-
-Dependency versions are pinned, so they may be slightly outdated when you create your project. To selectively upgrade packages, run `vpr deps` or `vpx taze@latest -Ilwr --maturity-period 3`.
-
-#### Scripts
-
-Check the root [package.json](./package.json) and each workspace package's `package.json` for the full list of available scripts.
-
-- **`auth:generate`** - Regenerate the [auth db schema](./packages/db/src/schema/auth.schema.ts) if you've made changes to your Better Auth [config](./packages/auth/src/auth.ts).
-- **`ui`** - The shadcn/ui CLI. (e.g. `vpr ui add button`)
-- **`format`**, **`lint`** - Run Oxfmt and Oxlint, or both via `vpr check`.
-- **`deps`** - Selectively upgrade dependencies via taze.
-
-#### Utilities
-
-- [`/auth/src/tanstack/middleware.ts`](./packages/auth/src/tanstack/middleware.ts) - Sample middleware for enforcing authentication on server functions & API routes.
-- [`/web/src/components/theme-toggle.tsx`](./apps/web/src/components/theme-toggle.tsx), [`/ui/lib/theme-provider.tsx`](./packages/ui/lib/theme-provider.tsx) - A theme toggle and provider for toggling between light and dark mode.
-
-#### Testing
-
-The [testing foundation](./.agents/testing.md) uses Vitest and Playwright and is intentionally lightweight. For short-lived prototypes, it can be safely ignored or removed.
-
-- `vpr test` (or Vite+'s built-in `vp test`) runs the Vitest unit and local integration tests once.
-- `vpr test watch` runs Vitest in watch mode.
-- `vpr test:e2e` builds the app and runs the Playwright end-to-end tests.
-
-## License
-
-Code in this template is public domain via [Unlicense](./LICENSE). Feel free to remove or replace for your own project.
-
-## Ecosystem
-
-- [@tanstack/intent](https://tanstack.com/intent/latest/docs/getting-started/quick-start-consumers) - Up-to-date skills for your AI agents, auto-synchronized from your installed dependencies.
-- [awesome-tanstack-start](https://github.com/Balastrong/awesome-tanstack-start) - A curated list of awesome resources for TanStack Start.
-- [shadcn/ui Directory](https://ui.shadcn.com/docs/directory), [shoogle.dev](https://shoogle.dev/) - Component directories & registries for shadcn/ui.
-
-## Related templates
-
-- [mugnavo/cove](https://github.com/mugnavo/cove) - The original minimal version that this template is based on.
-- [tsu-moe/tsu-stack](https://github.com/tsu-moe/tsu-stack) - An opinionated and batteries-included monorepo template from Luzefiru, built on cove-monorepo, with Paraglide.js (i18n), Hono, oRPC, and more.
+Code is public domain under [Unlicense](LICENSE).

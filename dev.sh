@@ -25,7 +25,7 @@ cleanup() {
     CLEANUP_RAN=1
 
     echo "Shutting down..."
-    $COMPOSE_CMD down
+    $COMPOSE_CMD --env-file apps/web/.env.local down
 }
 trap cleanup SIGINT SIGTERM EXIT
 
@@ -33,15 +33,19 @@ echo "Using: $COMPOSE_CMD"
 
 # Start PostgreSQL
 echo "Starting PostgreSQL..."
-$COMPOSE_CMD up -d
+$COMPOSE_CMD --env-file apps/web/.env.local up -d
 
 # Determine which dev command to run based on parameters
 if [ -n "$1" ]; then
-    DEV_CMD="--filter=@repo/$1 dev"
+    if [ "$1" = "marketing" ]; then
+        DEV_CMD="dev:marketing"
+    else
+        DEV_CMD="dev"
+    fi
     echo "Starting $1 development server..."
 else
-    DEV_CMD="--recursive --parallel dev"
-    echo "Starting all development servers..."
+    DEV_CMD="dev"
+    echo "Starting the app development server..."
 fi
 
 # Start the development server

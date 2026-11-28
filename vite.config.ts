@@ -19,7 +19,7 @@ export default defineConfig({
   // Vitest (via Vite+) - https://viteplus.dev/guide/test
   test: {
     include: ["{apps,packages,tools}/**/*.test.{ts,tsx}"],
-    passWithNoTests: true,
+    passWithNoTests: false,
   },
 
   // Oxfmt - https://oxc.rs/docs/guide/usage/formatter/config.html
@@ -46,7 +46,7 @@ export default defineConfig({
       ".tanstack-start/",
       ".tanstack/",
       "drizzle/",
-      "migrations/",
+      "**/migrations/**",
       ".drizzle/",
       ".cache",
       "worker-configuration.d.ts",
@@ -55,6 +55,7 @@ export default defineConfig({
       ".wrangler",
       ".netlify",
       "dist",
+      ".astro/",
       ".agents/skills/",
       ".claude/skills/",
       "env.d.ts",
@@ -109,6 +110,7 @@ export default defineConfig({
       "eslint-tanstack-query/mutation-property-order": "warn",
     },
     ignorePatterns: [
+      "packages/ui/components/",
       "dist",
       ".wrangler",
       ".vercel",

@@ -1,19 +1,20 @@
-import { DEFAULT_REDACT_CONFIG } from "@repo/logger/config";
+import { auditRedactPreset, type RedactConfig } from "evlog";
 import evlog from "evlog/nitro/v3";
 import { defineConfig } from "nitro";
 
-export default defineConfig({
-  // fixes SSR issues with Vite 8:
-  // https://discord.com/channels/719702312431386674/1490005967067414608/1490634230458224751
-  traceDeps: ["react", "react-dom"],
+const redact = {
+  ...auditRedactPreset,
+  paths: [...(auditRedactPreset.paths ?? []), "cookies"],
+} satisfies RedactConfig;
 
+export default defineConfig({
   experimental: {
     asyncContext: true,
   },
   modules: [
     evlog({
       env: { service: "web" },
-      redact: DEFAULT_REDACT_CONFIG,
+      redact,
     }),
   ],
 
@@ -22,8 +23,8 @@ export default defineConfig({
    *
    * App-level policies such as CSP, Permissions-Policy, X-Frame-Options /
    * frame-ancestors, COOP, Referrer-Policy, and X-Content-Type-Options are
-   * intentionally not configured by the Cove Stack template (which this project
-   * is based on) because safe values depend on the app's embedding requirements,
-   * browser APIs, integrations, and content.
+   * intentionally not configured by the Cove Stack template because safe values
+   * depend on the app's embedding requirements, browser APIs, integrations, and
+   * content.
    */
 });

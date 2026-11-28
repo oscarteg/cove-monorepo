@@ -1,7 +1,9 @@
-import { Toaster } from "@repo/ui/components/toast";
+import type { AuthQueryResult } from "@repo/auth/tanstack/queries";
+import { Toaster } from "@repo/ui/components/sonner";
 import { ThemeProvider } from "@repo/ui/lib/theme-provider";
 import { a11yDevtoolsPlugin } from "@tanstack/devtools-a11y/react";
 import { TanStackDevtools } from "@tanstack/react-devtools";
+import { formDevtoolsPlugin } from "@tanstack/react-form-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/react-router";
@@ -9,7 +11,17 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
 import appCss from "#/styles.css?url";
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+interface MyRouterContext {
+  queryClient: QueryClient;
+  user: AuthQueryResult;
+}
+
+export const Route = createRootRouteWithContext<MyRouterContext>()({
+  // Typically we don't need the user immediately in landing pages.
+  // For protected routes with loader data, see /_auth/route.tsx
+  // beforeLoad: ({ context }) => {
+  //   context.queryClient.prefetchQuery(authQueryOptions());
+  // },
   head: () => ({
     meta: [
       {
@@ -21,12 +33,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         // scaffold:title
-        title: "Cove Stack",
+        title: "TanStarter",
       },
       {
         name: "description",
         // scaffold:description
-        content: "A minimal monorepo starter stack for 🏝️ TanStack Start",
+        content: "A minimal monorepo starter template for 🏝️ TanStack Start",
       },
     ],
     links: [
@@ -51,7 +63,7 @@ function RootDocument({ children }: { readonly children: React.ReactNode }) {
       <body>
         <ThemeProvider>
           {children}
-          <Toaster />
+          <Toaster richColors />
         </ThemeProvider>
 
         <TanStackDevtools
@@ -64,6 +76,7 @@ function RootDocument({ children }: { readonly children: React.ReactNode }) {
               name: "TanStack Router",
               render: <TanStackRouterDevtoolsPanel />,
             },
+            formDevtoolsPlugin(),
             a11yDevtoolsPlugin(),
           ]}
         />

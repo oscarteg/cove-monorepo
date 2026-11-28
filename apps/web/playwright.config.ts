@@ -1,39 +1,36 @@
-import { randomBytes } from "node:crypto";
-
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
-const baseURL = `http://localhost:${PORT}`;
+const APP_URL = "http://localhost:3100";
 
 export default defineConfig({
   testDir: "./e2e",
-  outputDir: "../../.cache/playwright/web",
-  use: {
-    baseURL,
-    trace: "retain-on-failure",
-  },
-  projects: [
-    {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
-    },
-  ],
+  testMatch: "**/*.spec.ts",
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: process.env.CI ? "github" : "list",
+  use: { trace: "on-first-retry" },
+  projects: [{ name: "app", use: { ...devices["Desktop Chrome"], baseURL: APP_URL } }],
   webServer: {
-    command: "vp run build && vp run start:e2e",
-    env: {
-      NODE_ENV: "production",
-      PORT: String(PORT),
-      VITE_BASE_URL: baseURL,
-      // Zero-config fallback for the starter E2E test.
-      // Once the project manages E2E secrets through `.env.e2e` or CI,
-      // remove this entry and provide the required variables there instead.
-      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? randomBytes(32).toString("base64url"),
-      DATABASE_URL:
-        process.env.DATABASE_URL ?? "postgresql://postgres:password@localhost:5432/cove_e2e",
-    },
-    url: baseURL,
+    // A different build origin detects auth clients that bake in deployment URLs.
+    command:
+      "VITE_BASE_URL=http://build.invalid vp run build && node .output/server/index.mjs 2>&1 | tee /tmp/cove-monorepo-saas-e2e.log",
+    url: APP_URL,
     reuseExistingServer: false,
-    gracefulShutdown: { signal: "SIGTERM", timeout: 500 },
-    timeout: 120_000,
+    timeout: 180_000,
+    env: {
+      DATABASE_URL:
+        process.env.DATABASE_URL ?? "postgres://postgres:password@localhost:5432/tanstarter",
+      BETTER_AUTH_SECRET:
+        process.env.BETTER_AUTH_SECRET ?? "e2e-secret-not-for-production-min-32-chars",
+      VITE_BASE_URL: APP_URL,
+      PORT: "3100",
+      RESEND_API_KEY: "",
+      EMAIL_FROM: "",
+      STRIPE_SECRET_KEY: "sk_test_local_webhook_tests_only",
+      STRIPE_WEBHOOK_SECRET: "whsec_local_webhook_tests_only",
+      STRIPE_PRO_PRICE_ID: "price_local_pro",
+    },
   },
 });

@@ -1,8 +1,7 @@
+import { auth } from "@repo/auth/auth";
 import { useLogger } from "@repo/logger/nitro";
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
-import { appendResponseHeader, getRequest } from "@tanstack/react-start/server";
-
-import { auth } from "../auth";
+import { getRequest, appendResponseHeader } from "@tanstack/react-start/server";
 
 /**
  * This server function is meant to be called via authQueryOptions() in queries.ts,

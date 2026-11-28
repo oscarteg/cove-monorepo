@@ -1,5 +1,6 @@
 {
   "name": "@repo/web",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "imports": {
@@ -8,18 +9,22 @@
   "scripts": {
     "dev": "vp dev",
     "preview": "vp preview",
-    "start": "varlock run -- node .output/server/index.mjs",
-    "start:e2e": "varlock run -- node .output/server/index.mjs",
-    "test:e2e": "playwright test --pass-with-no-tests",
-    "ui": "vpx shadcn@latest"
+    "start": "node .output/server/index.mjs",
+    "start:e2e": "node .output/server/index.mjs",
+    "ui": "vpx shadcn@latest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/archivo": "catalog:",
+    "@fontsource/space-mono": "catalog:",
     "@icons-pack/react-simple-icons": "catalog:",
     "@repo/auth": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/logger": "workspace:*",
+    "@repo/notes": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@sentry/react": "catalog:",
+    "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-router-ssr-query": "catalog:",
@@ -30,9 +35,13 @@
     "evlog": "catalog:",
     "lucide-react": "catalog:",
     "nanoid": "catalog:",
+    "posthog-js": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "varlock": "catalog:"
+    "sonner": "catalog:",
+    "valibot": "catalog:",
+    "varlock": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -41,6 +50,7 @@
     "@tanstack/devtools-a11y": "catalog:",
     "@tanstack/devtools-vite": "catalog:",
     "@tanstack/react-devtools": "catalog:",
+    "@tanstack/react-form-devtools": "catalog:",
     "@tanstack/react-query-devtools": "catalog:",
     "@tanstack/react-router-devtools": "catalog:",
     "@types/node": "catalog:",
@@ -48,10 +58,13 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "cross-env": "catalog:",
+    "msw": "catalog:",
     "nitro": "catalog:",
     "oxc-transform-react": "catalog:",
+    "postgres": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
   }
 }

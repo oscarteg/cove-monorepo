@@ -1,7 +1,7 @@
-import { EvlogError, parseError } from "@repo/logger";
 import { isResponseStarted, markResponseStarted, useLogger } from "@repo/logger/nitro";
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 import { getRequest, setResponseStatus } from "@tanstack/react-start/server";
+import { EvlogError, parseError } from "evlog";
 import { evlogErrorHandler } from "evlog/nitro/v3";
 
 // Start turns thrown errors into responses before Nitro's error hook sees them, so record them

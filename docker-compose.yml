@@ -4,11 +4,58 @@ services:
     ports:
       - 5432:5432
     volumes:
-      - postgres_data_cove:/var/lib/postgresql
+      - postgres_data_tanstarter:/var/lib/postgresql
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=password
-      - POSTGRES_DB=cove
+      - POSTGRES_DB=tanstarter
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tanstarter"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot: apply Drizzle migrations, then exit. Uses the build stage (which
+  # has drizzle-kit + the workspace); the web image itself stays slim.
+  #
+  # In the `full` profile so `docker compose up` (and dev.sh) only starts the
+  # database — running the containerised app is opt-in via
+  # `docker compose --profile full up`, since it builds the whole image.
+  migrate:
+    profiles: [full]
+    build:
+      context: .
+      target: build
+    command: pnpm db migrate
+    environment:
+      - DATABASE_URL=postgres://postgres:password@db:5432/tanstarter
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET and pass --env-file apps/web/.env.local}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # The SSR app, served from the self-contained Nitro output.
+  web:
+    profiles: [full]
+    build:
+      context: .
+      target: runner
+    ports:
+      - 3000:3000
+    environment:
+      - DATABASE_URL=postgres://postgres:password@db:5432/tanstarter
+      - VITE_BASE_URL=http://localhost:3000
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET and pass --env-file apps/web/.env.local}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - EMAIL_FROM=${EMAIL_FROM:-}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_PRO_PRICE_ID=${STRIPE_PRO_PRICE_ID:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
-  postgres_data_cove:
+  postgres_data_tanstarter:

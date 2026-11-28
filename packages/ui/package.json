@@ -19,17 +19,19 @@
     "@base-ui/react": "catalog:",
     "@icons-pack/react-simple-icons": "catalog:",
     "class-variance-authority": "catalog:",
-    "cn": "catalog:",
+    "cmdk": "catalog:",
+    "cnfast": "catalog:",
     "date-fns": "catalog:",
     "lucide-react": "catalog:",
     "shadcn": "catalog:",
-    "tw-animate-css": "catalog:"
+    "sonner": "catalog:"
   },
   "devDependencies": {
     "@repo/tsconfig": "workspace:*",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {

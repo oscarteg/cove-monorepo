@@ -2,4 +2,6 @@
   // Used by the sync-template skill to track this project's
   // Cove Stack source and applied template revision.
   "source": "https://github.com/mugnavo/cove-monorepo",
+  "revision": "0f36c4cedb053db6bf0a71858b4b80ff26355427",
+  "lastSyncedAt": "2026-11-28T22:53:21.492Z",
 }

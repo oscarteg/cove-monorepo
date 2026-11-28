@@ -3,10 +3,12 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { ENV } from "varlock/env";
 
+import { parseDbEnv } from "./env";
 import { authRelations } from "./schema/auth.schema";
 import { relations } from "./schema/relations";
 
-const client = postgres(ENV.DATABASE_URL);
+const { DATABASE_URL } = parseDbEnv({ DATABASE_URL: ENV.DATABASE_URL });
+const client = postgres(DATABASE_URL);
 
 export const db = drizzle({
   client,

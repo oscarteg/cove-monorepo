@@ -28,11 +28,17 @@
     "auth:secret": "vpx auth@latest secret",
     "auth:generate": "vp run --filter=@repo/db auth:generate",
     "skills": "vpx skills@latest",
-    "intent": "vpx @tanstack/intent@latest"
+    "intent": "vpx @tanstack/intent@latest",
+    "start": "vp run --filter=@repo/web start",
+    "start:e2e": "vp run --filter=@repo/web start:e2e",
+    "dev:marketing": "vp run --filter=@repo/marketing dev",
+    "auth:migrate": "vp run auth:generate && vp run db generate && vp run db migrate"
   },
   "devDependencies": {
     "@tanstack/eslint-plugin-query": "catalog:",
     "@tanstack/eslint-plugin-router": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
     "varlock": "catalog:",
     "vite-plus": "catalog:"
   },

@@ -5,15 +5,15 @@ node_modules
 .pnp
 .pnp.js
 
-# Env files
+# Local env files
 .env
-.env.*
-!.env.schema
-env.d.ts
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # Testing
 coverage
-.vitest/
 
 # Build Outputs
 out/
@@ -35,3 +35,13 @@ yarn-error.log*
 .tanstack
 worker-configuration.d.ts
 .fallow/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+# Cove runtime and generated environment types
+.output
+.netlify
+.pnpm-store
+env.d.ts
